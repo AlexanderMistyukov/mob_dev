@@ -71,7 +71,7 @@ fun MediaScreen(component: MediaComponent) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(Res.string.media_action)) },
+                title = { Text(stringResource(Res.string.media_title)) },
                 navigationIcon = {
                     IconButton(onClick = component::goBack) {
                         Icon(
@@ -113,23 +113,26 @@ fun MediaScreen(component: MediaComponent) {
                 Text(stringResource(Res.string.media_camera_error, message))
             }
 
+            // И события камеры, и среднее значение можно выделить и скопировать.
             SelectionContainer {
-                Text(
-                    component.cameraEvent?.let {
-                        stringResource(Res.string.media_event_label, it)
-                    } ?: stringResource(Res.string.media_event_none)
-                )
-            }
+                Column {
+                    Text(
+                        component.cameraEvent?.let {
+                            stringResource(Res.string.media_event_label, it)
+                        } ?: stringResource(Res.string.media_event_none)
+                    )
 
-            val average = component.average
-            Text(
-                if (average == null) {
-                    stringResource(Res.string.media_average_empty)
-                } else {
-                    stringResource(Res.string.media_average_label, formatDecimal(average))
-                },
-                modifier = Modifier.padding(top = 12.dp)
-            )
+                    val average = component.average
+                    Text(
+                        if (average == null) {
+                            stringResource(Res.string.media_average_empty)
+                        } else {
+                            stringResource(Res.string.media_average_label, formatDecimal(average))
+                        },
+                        modifier = Modifier.padding(top = 12.dp)
+                    )
+                }
+            }
 
             shownImagePath?.let { path ->
                 Text(
