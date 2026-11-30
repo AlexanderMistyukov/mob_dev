@@ -20,6 +20,7 @@ import org.example.project.component.CommonDropDownMenuCallbacks
 import org.example.project.generated.resources.Res
 import org.example.project.generated.resources.catalog_action
 import org.example.project.generated.resources.menu_action
+import org.example.project.generated.resources.media_action
 import org.example.project.generated.resources.settings_title
 import org.jetbrains.compose.resources.stringResource
 
