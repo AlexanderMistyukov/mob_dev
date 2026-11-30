@@ -57,6 +57,7 @@ import org.example.project.generated.resources.media_no_permission
 import org.example.project.generated.resources.media_photo_label
 import org.example.project.generated.resources.media_pick_file
 import org.example.project.generated.resources.media_take_photo
+import org.example.project.generated.resources.media_title
 import org.example.project.util.RequestCameraPermission
 import org.example.project.util.cameraSupported
 import org.jetbrains.compose.resources.stringResource
