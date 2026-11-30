@@ -33,6 +33,9 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.compose.uiTooling)
+            // Реализация системного запроса CAMERA находится в androidMain.
+            implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.core.ktx)
         }
         commonMain.dependencies {
             implementation(libs.ktor.client.core)
@@ -42,13 +45,17 @@ kotlin {
             implementation(libs.ktor.serialization.json)
             implementation(libs.datastore)
             implementation(libs.filekit.core)
+            implementation(libs.filekit.dialogs)
+            implementation(libs.coil.compose)
+            implementation(libs.coil.ktor3)
+            implementation(libs.camerak)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
             implementation(libs.compose.ui)
             implementation(libs.compose.components.resources)
             implementation(libs.compose.uiToolingPreview)
-            implementation("org.jetbrains.compose.material3.adaptive:adaptive:1.2.0")
+            implementation("org.jetbrains.compose.material3:material3-adaptive:1.2.0")
             implementation("org.jetbrains.compose.material:material-icons-extended:1.7.3")
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)

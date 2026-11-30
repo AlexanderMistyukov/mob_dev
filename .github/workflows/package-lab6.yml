@@ -1,0 +1,58 @@
+name: Lab 6 variant 9 - build and package
+
+on:
+  push:
+    branches:
+      - lab6-variant9
+  workflow_dispatch:
+
+jobs:
+  build-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Build Android debug APK
+        run: ./gradlew :androidApp:assembleDebug
+
+      - name: Compile desktop target
+        run: ./gradlew :desktopApp:compileKotlin
+
+      - name: Package Android Studio project
+        if: always()
+        run: |
+          zip -r lab6-variant9.zip . \
+            -x ".git/*" \
+               "**/.gradle/*" \
+               "**/build/*" \
+               "local.properties"
+
+      - name: Upload project ZIP
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab6-variant9-project
+          path: lab6-variant9.zip
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload debug APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab6-variant9-debug-apk
+          path: androidApp/build/outputs/apk/debug/*.apk
+          retention-days: 7

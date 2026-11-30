@@ -35,6 +35,7 @@ interface RootComponent {
         class Home(val component: HomeComponent) : Child
         class Details(val component: DetailsComponent) : Child
         class Catalog(val component: CatalogComponent) : Child
+        class Media(val component: MediaComponent) : Child
         class Settings(val component: SettingsComponent) : Child
     }
 }
@@ -53,6 +54,9 @@ sealed interface Config {
 
     @Serializable
     data object Settings : Config
+
+    @Serializable
+    data object Media : Config
 }
 
 class RootComponentImpl(
@@ -81,6 +85,12 @@ class RootComponentImpl(
         override fun goToCatalog() {
             navigation.navigate { configuration ->
                 if (Config.Catalog in configuration) configuration else configuration + Config.Catalog
+            }
+        }
+
+        override fun goToMedia() {
+            navigation.navigate { configuration ->
+                if (Config.Media in configuration) configuration else configuration + Config.Media
             }
         }
     }
@@ -113,9 +123,9 @@ class RootComponentImpl(
     )
 
     // добавление оценки - общее для главного экрана и каталога
-    private fun addGrade(grade: Int, comment: String) {
+    private fun addGrade(grade: Int, comment: String, imageUrl: String? = null) {
         val newId = (items.maxOfOrNull { it.id } ?: 0) + 1
-        items.add(GradeItem(newId, grade, comment))
+        items.add(GradeItem(newId, grade, comment, imageUrl))
     }
 
     private fun createChild(config: Config, context: ComponentContext): RootComponent.Child =
@@ -124,7 +134,7 @@ class RootComponentImpl(
                 HomeComponentImpl(
                     itemsList = items,
                     onOpenDetails = { id -> navigation.pushNew(Config.Details(id)) },
-                    onAddGrade = ::addGrade,
+                    onAddGrade = { grade, comment -> addGrade(grade, comment, null) },
                     commonDropDownMenuCallbacks = commonDropDownMenuCallbacks,
                     componentContext = context
                 )
@@ -144,6 +154,17 @@ class RootComponentImpl(
                 CatalogComponentImpl(
                     httpClient = Companion.httpClient,
                     onAddGrade = ::addGrade,
+                    onGoBack = { navigation.pop() },
+                    commonDropDownMenuCallbacks = commonDropDownMenuCallbacks,
+                    componentContext = context
+                )
+            )
+
+            is Config.Media -> RootComponent.Child.Media(
+                MediaComponentImpl(
+                    averageProvider = {
+                        if (items.isEmpty()) null else items.map { it.grade }.average()
+                    },
                     onGoBack = { navigation.pop() },
                     commonDropDownMenuCallbacks = commonDropDownMenuCallbacks,
                     componentContext = context

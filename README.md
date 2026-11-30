@@ -66,3 +66,22 @@ adb shell svc wifi enable && adb shell svc data enable     # повторная 
 adb shell run-as org.example.project cat databases/preferences.json
 adb shell am force-stop org.example.project                # настройки между запусками
 ```
+
+
+## Лабораторная работа 6 (вариант 9)
+
+Что добавлено к лабораторной работе 5:
+
+- **Изображения товаров**: поле `thumbnail` в модели API; Coil 3.4.0 с Ktor network fetcher, дисковым и memory-кэшем; круглые миниатюры в каталоге и рядом с оценками; состояния загрузки и ошибки обрабатываются.
+- **Экран «Фото и камера»**: доступен через общее меню на всех экранах; FileKit dialogs выбирает изображения; CameraK 0.4 показывает предпросмотр и позволяет сохранить снимок на Android.
+- **Разрешение камеры**: CAMERA в Android manifest, `uses-feature required=false`, системный запрос во время работы; отказ не мешает выбрать файл. На Desktop ветка камеры скрыта через expect/actual `cameraSupported()`.
+- **Состояние медиа** хранится через Decompose InstanceKeeper, несериализуемые пути файлов не помещаются в StateKeeper. События и освобождение камеры обрабатываются через Compose effects.
+- **Среднее значение** на экране медиа вычисляется через `derivedStateOf`; строка событий камеры выделяется и копируется. На экране деталей текст можно выделять, а подписи поля управления исключены из выделения.
+- Существующие список оценок, поиск каталога, округление среднего, гистограмма и настройки DataStore сохранены.
+
+Проверка:
+```
+./gradlew :androidApp:assembleDebug
+./gradlew :desktopApp:compileKotlin
+adb install -r androidApp/build/outputs/apk/debug/androidApp-debug.apk
+```

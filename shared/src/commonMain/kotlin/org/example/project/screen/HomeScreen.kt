@@ -352,7 +352,13 @@ private fun GradeListElement(item: GradeItem, onDelete: () -> Unit, onOpen: () -
         modifier = Modifier.clickable(onClick = onOpen),
         headlineContent = { Text(stringResource(Res.string.grade_item_title, item.grade)) },
         supportingContent = { Text(item.comment.ifEmpty { stringResource(Res.string.no_comment) }) },
-        leadingContent = { Icon(Icons.Default.Star, contentDescription = null) },
+        leadingContent = {
+            if (item.imageUrl != null) {
+                ProductThumbnail(item.imageUrl, size = 48.dp)
+            } else {
+                Icon(Icons.Default.Star, contentDescription = null)
+            }
+        },
         trailingContent = {
             IconButton(onClick = onDelete) {
                 Icon(Icons.Default.Delete, contentDescription = stringResource(Res.string.delete_action))

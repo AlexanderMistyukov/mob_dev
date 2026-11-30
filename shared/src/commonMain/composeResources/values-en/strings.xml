@@ -61,6 +61,19 @@
     <string name="close_action">Close</string>
     <string name="platform_label">Platform: %1$s</string>
 
+    <!-- Media screen and camera (lab 6) -->
+    <string name="media_action">Photos and camera</string>
+    <string name="media_title">Photos and camera</string>
+    <string name="media_take_photo">Take photo</string>
+    <string name="media_pick_file">Choose file</string>
+    <string name="media_no_permission">Camera permission was not granted</string>
+    <string name="media_camera_error">Camera error: %1$s</string>
+    <string name="media_event_label">Last camera event: %1$s</string>
+    <string name="media_event_none">No camera events yet</string>
+    <string name="media_photo_label">Last image</string>
+    <string name="media_average_label">Average grade: %1$s</string>
+    <string name="media_average_empty">Average is not calculated yet</string>
+
     <!-- Removal -->
     <string name="removed_message">Grade removed</string>
     <string name="undo_action">Undo</string>

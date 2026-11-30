@@ -9,7 +9,7 @@ import org.example.project.network.APIEndpoint
 import org.example.project.network.CalledWith
 import org.example.project.network.Method
 
-// Путь берётся из демо-API: https://dummyjson.com/products/search?q=...&limit=...
+// Путь демо-API: https://dummyjson.com/products/search?q=...&limit=...
 @Resource("/products/search")
 @CalledWith(Method.GET)
 data class ProductSearchEndpoint(
@@ -25,8 +25,7 @@ data class ProductSearchEndpoint(
     )
 }
 
-// Товар каталога: для варианта 9 нужны название и рейтинг (число от 0 до 5),
-// категория показывается подписью над названием
+// Для варианта 9 нужны название, рейтинг и необязательная ссылка на миниатюру.
 @Serializable
 @JsonIgnoreUnknownKeys
 @OptIn(ExperimentalSerializationApi::class)
@@ -35,4 +34,5 @@ data class Product(
     val title: String,
     val rating: Double,
     val category: String = "",
+    val thumbnail: String? = null,
 )

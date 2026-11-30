@@ -3,6 +3,7 @@ package org.example.project.screen
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.DropdownMenu
@@ -43,6 +44,14 @@ fun CommonDropDownMenu(
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 onClick = {
                     callbacks.goToCatalog()
+                    openMenu = false
+                },
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(Res.string.media_action)) },
+                leadingIcon = { Icon(Icons.Default.PhotoCamera, contentDescription = null) },
+                onClick = {
+                    callbacks.goToMedia()
                     openMenu = false
                 },
             )

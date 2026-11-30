@@ -153,7 +153,7 @@ fun CatalogScreen(component: CatalogComponent) {
                                             )
                                         },
                                         leadingContent = {
-                                            Icon(Icons.Default.Star, contentDescription = null)
+                                            ProductThumbnail(product.thumbnail)
                                         },
                                         trailingContent = {
                                             IconButton(onClick = {

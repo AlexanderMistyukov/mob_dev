@@ -1,5 +1,7 @@
 package org.example.project.screen
 
+import androidx.compose.foundation.text.selection.DisableSelection
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -55,17 +57,25 @@ fun DetailsScreen(component: DetailsComponent) {
             if (item == null) {
                 Text(stringResource(Res.string.details_missing))
             } else {
-                Text(
-                    stringResource(Res.string.grade_item_title, item.grade),
-                    style = MaterialTheme.typography.headlineSmall
-                )
+                SelectionContainer {
+                    Column {
+                        Text(
+                            stringResource(Res.string.grade_item_title, item.grade),
+                            style = MaterialTheme.typography.headlineSmall
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(item.comment.ifEmpty { stringResource(Res.string.no_comment) })
+                    }
+                }
                 Spacer(modifier = Modifier.height(16.dp))
-                OutlinedTextField(
-                    value = item.comment,
-                    onValueChange = component::onCommentChange,
-                    label = { Text(stringResource(Res.string.details_comment_label)) },
-                    modifier = Modifier.fillMaxWidth()
-                )
+                DisableSelection {
+                    OutlinedTextField(
+                        value = item.comment,
+                        onValueChange = component::onCommentChange,
+                        label = { Text(stringResource(Res.string.details_comment_label)) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             }
         }
     }

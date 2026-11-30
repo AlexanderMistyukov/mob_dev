@@ -63,6 +63,19 @@
     <string name="close_action">Закрыть</string>
     <string name="platform_label">Платформа: %1$s</string>
 
+    <!-- Экран медиа и камера (лабораторная работа 6) -->
+    <string name="media_action">Фото и камера</string>
+    <string name="media_title">Фотографии и камера</string>
+    <string name="media_take_photo">Сделать фото</string>
+    <string name="media_pick_file">Выбрать файл</string>
+    <string name="media_no_permission">Нет разрешения на доступ к камере</string>
+    <string name="media_camera_error">Ошибка камеры: %1$s</string>
+    <string name="media_event_label">Последнее событие камеры: %1$s</string>
+    <string name="media_event_none">Событий камеры ещё не было</string>
+    <string name="media_photo_label">Последнее изображение</string>
+    <string name="media_average_label">Среднее значение оценок: %1$s</string>
+    <string name="media_average_empty">Среднее значение пока не рассчитано</string>
+
     <!-- Удаление -->
     <string name="removed_message">Оценка удалена</string>
     <string name="undo_action">Вернуть</string>
