@@ -28,6 +28,7 @@ import org.example.project.generated.resources.details_comment_label
 import org.example.project.generated.resources.details_missing
 import org.example.project.generated.resources.details_title
 import org.example.project.generated.resources.grade_item_title
+import org.example.project.generated.resources.no_comment
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
