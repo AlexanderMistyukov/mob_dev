@@ -1,0 +1,32 @@
+name: Lab 7 variant 9 - source ZIP
+
+on:
+  push:
+    branches:
+      - lab7-variant9
+  workflow_dispatch:
+
+jobs:
+  package-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Package clean Android Studio project
+        run: |
+          zip -r "$RUNNER_TEMP/lab7-variant9-project.zip" . \
+            -x ".git/*" \
+               "**/.gradle/*" \
+               "**/build/*" \
+               "local.properties" \
+               "release.keystore" \
+               "keystore.properties"
+
+      - name: Upload source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab7-variant9-source-project
+          path: ${{ runner.temp }}/lab7-variant9-project.zip
+          if-no-files-found: error
+          retention-days: 7
