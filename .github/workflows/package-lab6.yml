@@ -20,21 +20,31 @@ jobs:
           java-version: "21"
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="/usr/local/lib/android/sdk"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          export ANDROID_HOME="$SDK_ROOT"
+          export ANDROID_SDK_ROOT="$SDK_ROOT"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-37" "build-tools;37.0.0"
 
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
       - name: Build Android debug APK
-        run: ./gradlew :androidApp:assembleDebug
+        run: ./gradlew --no-daemon :androidApp:assembleDebug
 
       - name: Compile desktop target
-        run: ./gradlew :desktopApp:compileKotlin
+        run: ./gradlew --no-daemon :desktopApp:compileKotlin
 
       - name: Package Android Studio project
         if: always()
         run: |
-          zip -r lab6-variant9.zip . \
+          zip -r "$RUNNER_TEMP/lab6-variant9.zip" . \
             -x ".git/*" \
                "**/.gradle/*" \
                "**/build/*" \
@@ -45,7 +55,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lab6-variant9-project
-          path: lab6-variant9.zip
+          path: ${{ runner.temp }}/lab6-variant9.zip
           if-no-files-found: error
           retention-days: 7
 
