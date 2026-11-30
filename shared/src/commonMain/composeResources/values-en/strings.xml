@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- General -->
+    <string name="app_name">Grades List</string>
+    <string name="back_action">Back</string>
+    <string name="open_settings_action">Settings</string>
+    <string name="menu_action">Menu</string>
+    <string name="catalog_action">Catalog</string>
+
+    <!-- Home Screen -->
+    <string name="grade_input_label">Grade (1-5)</string>
+    <string name="add_action">Add</string>
+    <string name="delete_action">Delete</string>
+    <string name="item_category">Grade</string>
+    <string name="grade_in_list">Added to list</string>
+    <string name="grade_item_title">Grade %1$d</string>
+    <string name="average_grade">Average grade: %1$s</string>
+    <string name="rounded_average">Rounded average: %1$d (%2$s)</string>
+    <string name="no_grades">No grades yet</string>
+    <string name="counts_title">Count of each grade</string>
+    <string name="total_grades">Total grades: %1$d</string>
+    <string name="grade_count">Grade %1$d: %2$d</string>
+    <string name="error_invalid_grade">Enter a number from 1 to 5</string>
+
+    <plurals name="grades_in_list">
+        <item quantity="one">%1$d grade</item>
+        <item quantity="other">%1$d grades</item>
+    </plurals>
+
+    <!-- Details Screen -->
+    <string name="details_title">Grade Details</string>
+    <string name="details_comment_label">Comment</string>
+    <string name="details_missing">Grade not found</string>
+    <string name="no_comment">No comment</string>
+
+    <!-- Catalog Screen -->
+    <string name="catalog_title">Product catalog</string>
+    <string name="catalog_query_label">Search query</string>
+    <string name="search_action">Search</string>
+    <string name="network_error_message">Failed to load products. Check your network connection.</string>
+    <string name="retry_action">Try again</string>
+    <string name="catalog_empty_message">Nothing found</string>
+    <string name="catalog_rating_label">Rating: %1$s → grade %2$d</string>
+    <string name="catalog_add_action">Add grade to the list</string>
+    <string name="catalog_added_message">Grade %1$d added: %2$s</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_rounding_type">Average rounding</string>
+    <string name="rounding_down">Down</string>
+    <string name="rounding_half_up">Half up</string>
+    <string name="rounding_up">Up</string>
+    <string name="settings_histogram">Grades histogram</string>
+    <string name="settings_histogram_on">Shown on the main screen</string>
+    <string name="settings_histogram_off">Hidden, numbers only</string>
+    <string name="settings_theme_title">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_set_action">Set</string>
+    <string name="close_action">Close</string>
+    <string name="platform_label">Platform: %1$s</string>
+
+    <!-- Removal -->
+    <string name="removed_message">Grade removed</string>
+    <string name="undo_action">Undo</string>
+    <string name="remove_dialog_title">Delete grade?</string>
+    <string name="remove_dialog_text">Grade %1$d will be deleted permanently.</string>
+    <string name="remove_confirm">Delete</string>
+    <string name="cancel_action">Cancel</string>
+</resources>

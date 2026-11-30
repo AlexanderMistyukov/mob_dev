@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Общие -->
+    <string name="app_name">Список оценок</string>
+    <string name="back_action">Назад</string>
+    <string name="open_settings_action">Настройки</string>
+    <string name="menu_action">Меню</string>
+    <string name="catalog_action">Каталог</string>
+
+    <!-- Экран списка (Home) -->
+    <string name="grade_input_label">Оценка (1-5)</string>
+    <string name="add_action">Добавить</string>
+    <string name="delete_action">Удалить</string>
+    <string name="item_category">Оценка</string>
+    <string name="grade_in_list">Добавлена в список</string>
+    <string name="grade_item_title">Оценка %1$d</string>
+    <string name="average_grade">Средний балл: %1$s</string>
+    <string name="rounded_average">Округлённое среднее: %1$d (%2$s)</string>
+    <string name="no_grades">Оценок пока нет</string>
+    <string name="counts_title">Количество каждой оценки</string>
+    <string name="total_grades">Всего оценок: %1$d</string>
+    <string name="grade_count">Оценка %1$d: %2$d</string>
+    <string name="error_invalid_grade">Введите число от 1 до 5</string>
+
+    <plurals name="grades_in_list">
+        <item quantity="one">%1$d оценка</item>
+        <item quantity="few">%1$d оценки</item>
+        <item quantity="many">%1$d оценок</item>
+        <item quantity="other">%1$d оценки</item>
+    </plurals>
+
+    <!-- Экран деталей (Details) -->
+    <string name="details_title">Детали оценки</string>
+    <string name="details_comment_label">Комментарий</string>
+    <string name="details_missing">Оценка не найдена</string>
+    <string name="no_comment">Без комментария</string>
+
+    <!-- Экран каталога (Catalog) -->
+    <string name="catalog_title">Каталог товаров</string>
+    <string name="catalog_query_label">Поисковый запрос</string>
+    <string name="search_action">Найти</string>
+    <string name="network_error_message">Не удалось загрузить товары. Проверьте подключение к сети.</string>
+    <string name="retry_action">Попробовать ещё раз</string>
+    <string name="catalog_empty_message">Ничего не найдено</string>
+    <string name="catalog_rating_label">Рейтинг: %1$s → оценка %2$d</string>
+    <string name="catalog_add_action">Добавить оценку в список</string>
+    <string name="catalog_added_message">Добавлена оценка %1$d: %2$s</string>
+
+    <!-- Экран настроек (Settings) -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_rounding_type">Округление среднего</string>
+    <string name="rounding_down">Вниз</string>
+    <string name="rounding_half_up">Математически</string>
+    <string name="rounding_up">Вверх</string>
+    <string name="settings_histogram">Гистограмма оценок</string>
+    <string name="settings_histogram_on">Показывается на главном экране</string>
+    <string name="settings_histogram_off">Скрыта, показываются только числа</string>
+    <string name="settings_theme_title">Тема оформления</string>
+    <string name="settings_theme_system">Системная</string>
+    <string name="settings_theme_light">Светлая</string>
+    <string name="settings_theme_dark">Тёмная</string>
+    <string name="settings_set_action">Установить</string>
+    <string name="close_action">Закрыть</string>
+    <string name="platform_label">Платформа: %1$s</string>
+
+    <!-- Удаление -->
+    <string name="removed_message">Оценка удалена</string>
+    <string name="undo_action">Вернуть</string>
+    <string name="remove_dialog_title">Удалить оценку?</string>
+    <string name="remove_dialog_text">Оценка %1$d будет удалена без возможности восстановления.</string>
+    <string name="remove_confirm">Удалить</string>
+    <string name="cancel_action">Отмена</string>
+</resources>
