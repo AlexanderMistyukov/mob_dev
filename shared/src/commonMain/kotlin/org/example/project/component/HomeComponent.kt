@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.arkivanov.decompose.ComponentContext
 import org.example.project.model.GradeItem
+import org.example.project.model.GradeDistribution
 
 interface HomeComponent {
     val items: List<GradeItem>
@@ -15,6 +16,9 @@ interface HomeComponent {
     val inputError: Boolean
     val pendingRemovalItem: GradeItem?
     val commonDropDownMenuCallbacks: CommonDropDownMenuCallbacks
+
+    // Распределение оценок: среднее арифметическое и счётчики для значений 1..5.
+    val distribution: GradeDistribution
 
     // среднее арифметическое без округления; null - оценок нет.
     // Способ округления - настройка, экран читает её из LocalPreferences
@@ -54,11 +58,14 @@ class HomeComponentImpl(
     override var pendingRemovalItem by mutableStateOf<GradeItem?>(null)
         private set
 
+    override val distribution: GradeDistribution
+        get() = GradeDistribution.from(itemsList)
+
     override val average: Double?
-        get() = if (itemsList.isEmpty()) null else itemsList.map { it.grade }.average()
+        get() = distribution.average
 
     override val gradeCounts: Map<Int, Int>
-        get() = (1..5).associateWith { grade -> itemsList.count { it.grade == grade } }
+        get() = distribution.counts
 
     override fun onInputTextChange(text: String) {
         inputText = text

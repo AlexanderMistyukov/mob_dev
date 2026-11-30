@@ -90,6 +90,7 @@ fun HomeScreen(component: HomeComponent) {
 
     // настройки (способ округления, показ гистограммы) читаются из CompositionLocal
     val preferences = LocalPreferences.current
+    val distribution = component.distribution
     val expanded = isExpandedWidth()
 
     Scaffold(
@@ -139,8 +140,8 @@ fun HomeScreen(component: HomeComponent) {
                 ) {
                     GradeInputFields(component, Modifier.fillMaxWidth())
                     GradeStatisticsCard(
-                        average = component.average,
-                        counts = component.gradeCounts,
+                        average = distribution.average,
+                        counts = distribution.counts,
                         preferences = preferences,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -175,8 +176,8 @@ fun HomeScreen(component: HomeComponent) {
                 }
                 item {
                     GradeStatisticsCard(
-                        average = component.average,
-                        counts = component.gradeCounts,
+                        average = distribution.average,
+                        counts = distribution.counts,
                         preferences = preferences,
                         modifier = Modifier
                             .fillMaxWidth()

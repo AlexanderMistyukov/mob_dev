@@ -73,27 +73,19 @@ jobs:
           profile: pixel_2
           script: |
             set -euo pipefail
-            MODEL_DIR="shared/src/commonMain/kotlin/org/example/project/model"
-            UTIL_DIR="shared/src/androidMain/kotlin/org/example/project/util"
+                        UTIL_DIR="shared/src/androidMain/kotlin/org/example/project/util"
             MAIN_ACTIVITY="androidApp/src/main/kotlin/org/example/project/MainActivity.kt"
             PROGUARD="androidApp/proguard-rules.pro"
-            mkdir -p "$MODEL_DIR" "$UTIL_DIR"
+            mkdir -p "$UTIL_DIR"
             cp "$MAIN_ACTIVITY" "$RUNNER_TEMP/MainActivity.kt"
             cp "$PROGUARD" "$RUNNER_TEMP/proguard-rules.pro"
 
             cleanup_probe() {
               cp "$RUNNER_TEMP/MainActivity.kt" "$MAIN_ACTIVITY"
               cp "$RUNNER_TEMP/proguard-rules.pro" "$PROGUARD"
-              rm -f "$MODEL_DIR/DiagnosticReport.kt" "$UTIL_DIR/ReleaseProbe.android.kt"
+              rm -f "$UTIL_DIR/ReleaseProbe.android.kt"
             }
             trap cleanup_probe EXIT
-
-            cat > "$MODEL_DIR/DiagnosticReport.kt" <<'EOF'
-            package org.example.project.model
-            class DiagnosticReport {
-              fun describe(): String = "diagnostic report ok"
-            }
-            EOF
 
             cat > "$UTIL_DIR/ReleaseProbe.android.kt" <<'EOF'
             package org.example.project.util
@@ -102,8 +94,9 @@ jobs:
             fun releaseProbe() {
               thread {
                 try {
-                  val clazz = Class.forName("org.example.project.model.DiagnosticReport")
-                  val instance = clazz.getDeclaredConstructor().newInstance()
+                  val clazz = Class.forName("org.example.project.model.GradeDistribution")
+                  val constructor = clazz.getConstructor(Double::class.javaObjectType, Map::class.java)
+                  val instance = constructor.newInstance(4.0, mapOf(1 to 0, 2 to 1, 3 to 2, 4 to 3, 5 to 4))
                   val result = clazz.getMethod("describe").invoke(instance)
                   Log.i("ReleaseProbe", "reflective call ok: $result")
                 } catch (error: Throwable) {
@@ -142,7 +135,7 @@ jobs:
             echo "$RELEASE_LOG" | grep -q "reflective call failed"
             echo "$RELEASE_LOG" | grep -q "NoSuchMethodException"
 
-            echo "-keep class org.example.project.model.DiagnosticReport { *; }" >> "$PROGUARD"
+            echo "-keep class org.example.project.model.GradeDistribution { *; }" >> "$PROGUARD"
             ./gradlew --no-daemon :androidApp:assembleRelease
             adb uninstall org.example.project || true
             adb install androidApp/build/outputs/apk/release/androidApp-release.apk
@@ -157,10 +150,9 @@ jobs:
             cleanup_probe
             trap - EXIT
             ./gradlew --no-daemon :androidApp:assembleDebug :androidApp:assembleRelease
-            test ! -e "$MODEL_DIR/DiagnosticReport.kt"
-            test ! -e "$UTIL_DIR/ReleaseProbe.android.kt"
+                        test ! -e "$UTIL_DIR/ReleaseProbe.android.kt"
             ! grep -q "releaseProbe" "$MAIN_ACTIVITY"
-            ! grep -q "DiagnosticReport" "$PROGUARD"
+            ! grep -q "GradeDistribution" "$PROGUARD"
 
       - name: Verify signature, APK metadata and R8 mapping
         shell: bash
