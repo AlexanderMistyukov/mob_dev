@@ -58,6 +58,7 @@ import org.example.project.generated.resources.settings_theme_title
 import org.example.project.generated.resources.settings_title
 import org.example.project.preferences.AverageRounding
 import org.example.project.preferences.LocalPreferences
+import org.example.project.util.adaptiveHorizontalPadding
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -102,7 +103,9 @@ fun SettingsScreen(component: SettingsComponent) {
         val preferences = LocalPreferences.current
         var openDialog by remember { mutableStateOf<SettingsDialog?>(null) }
 
-        LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = paddingValues) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(paddingValues).adaptiveHorizontalPadding()
+        ) {
             // способ округления среднего: три варианта - диалог с подтверждением
             item {
                 ListItem(

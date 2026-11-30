@@ -75,6 +75,7 @@ import org.example.project.generated.resources.undo_action
 import org.example.project.model.GradeItem
 import org.example.project.preferences.LocalPreferences
 import org.example.project.preferences.Preferences
+import org.example.project.util.adaptiveHorizontalPadding
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -129,6 +130,7 @@ fun HomeScreen(component: HomeComponent) {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
+                    .adaptiveHorizontalPadding()
             ) {
                 Column(
                     modifier = Modifier
@@ -157,8 +159,11 @@ fun HomeScreen(component: HomeComponent) {
         } else {
             // узкое окно: всё прокручивается одним списком
             LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = paddingValues
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .adaptiveHorizontalPadding(),
+                contentPadding = PaddingValues(bottom = 88.dp)
             ) {
                 item {
                     GradeInputFields(

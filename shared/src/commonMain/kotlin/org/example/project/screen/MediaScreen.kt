@@ -60,6 +60,7 @@ import org.example.project.generated.resources.media_take_photo
 import org.example.project.generated.resources.media_title
 import org.example.project.util.RequestCameraPermission
 import org.example.project.util.cameraSupported
+import org.example.project.util.adaptiveHorizontalPadding
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -90,6 +91,7 @@ fun MediaScreen(component: MediaComponent) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .adaptiveHorizontalPadding()
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {

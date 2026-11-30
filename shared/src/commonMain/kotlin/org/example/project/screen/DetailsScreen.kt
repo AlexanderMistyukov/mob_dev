@@ -30,6 +30,7 @@ import org.example.project.generated.resources.details_title
 import org.example.project.generated.resources.grade_item_title
 import org.example.project.generated.resources.no_comment
 import org.jetbrains.compose.resources.stringResource
+import org.example.project.util.adaptiveHorizontalPadding
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,7 +54,7 @@ fun DetailsScreen(component: DetailsComponent) {
             )
         }
     ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding).padding(16.dp)) {
+        Column(modifier = Modifier.fillMaxSize().padding(padding).adaptiveHorizontalPadding().padding(16.dp)) {
             val item = component.item
             if (item == null) {
                 Text(stringResource(Res.string.details_missing))

@@ -1,4 +1,4 @@
-// Лаб. работа 5
+// Лаб. работа 7
 // Вариант 9
 package org.example.project.component
 
@@ -11,6 +11,7 @@ import com.arkivanov.decompose.router.stack.childStack
 import com.arkivanov.decompose.router.stack.navigate
 import com.arkivanov.decompose.router.stack.pop
 import com.arkivanov.decompose.router.stack.pushNew
+import com.arkivanov.decompose.router.stack.replaceAll
 import com.arkivanov.decompose.value.Value
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
@@ -26,10 +27,11 @@ import org.example.project.preferences.Preferences
 import org.example.project.preferences.createDataStore
 
 interface RootComponent {
-    val childStack: Value<ChildStack<*, Child>>
-
-    // настройки приложения (тема, округление среднего, гистограмма) живут на диске
+    val childStack: Value<ChildStack<Config, Child>>
     val dataStore: DataStore<Preferences>
+
+    /** Переключение между верхнеуровневыми экранами без накопления стека. */
+    fun switchTo(config: Config)
 
     sealed interface Child {
         class Home(val component: HomeComponent) : Child
@@ -77,7 +79,6 @@ class RootComponentImpl(
     private val commonDropDownMenuCallbacks = object : CommonDropDownMenuCallbacks {
         override fun goToSettings() {
             navigation.navigate { configuration ->
-                // если настройки уже открыты где-то в стеке - повторно не открываем
                 if (Config.Settings in configuration) configuration else configuration + Config.Settings
             }
         }
@@ -96,7 +97,6 @@ class RootComponentImpl(
     }
 
     init {
-        // восстановление состояния после уничтожения компонента (напр. при повороте экрана)
         stateKeeper.consume(KEY_STATE, StateHolder.serializer())?.let { holder ->
             items.addAll(holder.items)
         }
@@ -114,7 +114,7 @@ class RootComponentImpl(
         }
     }
 
-    override val childStack: Value<ChildStack<*, RootComponent.Child>> = childStack(
+    override val childStack: Value<ChildStack<Config, RootComponent.Child>> = childStack(
         source = navigation,
         serializer = Config.serializer(),
         initialConfiguration = Config.Home,
@@ -122,7 +122,10 @@ class RootComponentImpl(
         childFactory = ::createChild
     )
 
-    // добавление оценки - общее для главного экрана и каталога
+    override fun switchTo(config: Config) {
+        navigation.replaceAll(config)
+    }
+
     private fun addGrade(grade: Int, comment: String, imageUrl: String? = null) {
         val newId = (items.maxOfOrNull { it.id } ?: 0) + 1
         items.add(GradeItem(newId, grade, comment, imageUrl))
@@ -182,7 +185,6 @@ class RootComponentImpl(
             )
         }
 
-    // в StateKeeper - только список оценок; настройки хранятся в DataStore
     @Serializable
     private data class StateHolder(
         val items: List<GradeItem>,
@@ -190,20 +192,15 @@ class RootComponentImpl(
 
     private companion object {
         private const val KEY_STATE = "STATE"
-
-        // создаётся один раз на весь процесс
         private val httpClient = HttpClient(CIO) {
             install(ContentNegotiation) {
                 json(Json { ignoreUnknownKeys = true })
             }
             install(Resources)
             defaultRequest {
-                // сервис фальшивого API, используется для демонстрации
                 url("https://dummyjson.com/")
             }
         }
-
-        // lazy нужен, чтобы createDataStore был вызван только если параметр не передан
         private val dataStore by lazy { createDataStore() }
     }
 }

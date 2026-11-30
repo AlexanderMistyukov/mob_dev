@@ -81,4 +81,5 @@
     <string name="remove_dialog_text">Grade %1$d will be deleted permanently.</string>
     <string name="remove_confirm">Delete</string>
     <string name="cancel_action">Cancel</string>
+    <string name="grades_navigation_title">Grades</string>
 </resources>

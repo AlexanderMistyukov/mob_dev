@@ -50,6 +50,7 @@ import org.example.project.generated.resources.retry_action
 import org.example.project.generated.resources.search_action
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
+import org.example.project.util.adaptiveHorizontalPadding
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -83,6 +84,7 @@ fun CatalogScreen(component: CatalogComponent) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
+                .adaptiveHorizontalPadding()
         ) {
             OutlinedTextField(
                 value = component.searchQuery,
