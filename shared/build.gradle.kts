@@ -55,7 +55,7 @@ kotlin {
             implementation(libs.compose.ui)
             implementation(libs.compose.components.resources)
             implementation(libs.compose.uiToolingPreview)
-            implementation("org.jetbrains.compose.material3:material3-adaptive:1.2.0")
+            implementation("org.jetbrains.compose.material3.adaptive:adaptive:1.2.0")
             implementation("org.jetbrains.compose.material:material-icons-extended:1.7.3")
             implementation(libs.androidx.lifecycle.viewmodelCompose)
             implementation(libs.androidx.lifecycle.runtimeCompose)
