@@ -121,6 +121,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lab7-variant9-report-screenshots-fast
-          path: \${{ runner.temp }}/report-screens/
+          path: /home/runner/work/_temp/report-screens/
           if-no-files-found: warn
           retention-days: 7
