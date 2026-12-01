@@ -39,6 +39,10 @@ jobs:
           done
           test -x "$SDK_ROOT/emulator/emulator"
           "$SDK_ROOT/emulator/emulator" -version
+      - name: Install Android emulator system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpulse0 libx11-6 libxcb1 libxkbcommon0 libxrandr2 libxrender1 libxi6 libxtst6 libnss3 libgl1 libfontconfig1 libasound2t64 libfreetype6 libdbus-1-3
       - name: Build debug APK
         run: |
           chmod +x ./gradlew
