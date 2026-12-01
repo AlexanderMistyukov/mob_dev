@@ -66,6 +66,7 @@ jobs:
             mkdir -p "$OUT"
             adb shell settings put system system_locales en-US || true
             adb install -r androidApp/build/outputs/apk/debug/androidApp-debug.apk
+            adb shell pm grant org.example.project android.permission.CAMERA || true
             adb shell am start -n org.example.project/.MainActivity
             sleep 12
             adb shell wm size
@@ -94,17 +95,25 @@ jobs:
 
             # A second details capture is generated only when UI Automator locates a grade row.
             python - "$OUT" <<'PY'
-            import re, subprocess, sys, time
+            import subprocess, sys, time, xml.etree.ElementTree as ET
             from pathlib import Path
             out=Path(sys.argv[1])
             xml=(out/"window-hierarchy.xml").read_text(encoding="utf-8",errors="ignore")
-            m=re.search(r'<node[^>]*(?:text|content-desc)="[^"]*(?:Grade|grade)[^"]*"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"[^>]*/?>',xml)
-            if m:
-                x1,y1,x2,y2=map(int,m.groups())
-                x,y=(x1+x2)//2,(y1+y2)//2
-                subprocess.run(["adb","shell","input","tap",str(x),str(y)],check=False)
-                time.sleep(3)
-                subprocess.run(["adb","exec-out","screencap","-p"],check=True,stdout=(out/"02_grade_details.png").open("wb"))
+            root = ET.parse(out / "window-hierarchy.xml").getroot()
+            for node in root.iter("node"):
+                label = (node.attrib.get("text", "") + " " + node.attrib.get("content-desc", "")).lower()
+                if "оценка" in label or "grade" in label:
+                    bounds = node.attrib.get("bounds", "")
+                    try:
+                        x1, y1, x2, y2 = [int(value) for value in bounds.replace("][", ",").strip("[]").split(",")]
+                    except Exception:
+                        continue
+                    x, y = (x1 + x2) // 2, (y1 + y2) // 2
+                    subprocess.run(["adb", "shell", "input", "tap", str(x), str(y)], check=False)
+                    time.sleep(3)
+                    with (out / "02_grade_details.png").open("wb") as stream:
+                        subprocess.run(["adb", "exec-out", "screencap", "-p"], check=True, stdout=stream)
+                    break
             PY
 
             # Wide landscape viewport: force a low density so that the window is expanded in dp.
