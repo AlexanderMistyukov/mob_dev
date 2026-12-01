@@ -112,38 +112,43 @@ jobs:
                 print(f"Could not find UI text: {fragment!r}")
                 return False
 
+            # Set the emulator UI locale to English to match values-en resources.
+            adb shell settings put system system_locales en-US || true
+            adb shell am broadcast -a android.intent.action.LOCALE_CHANGED || true
+            sleep 3
+
             # Main grade list and a real item detail page.
             time.sleep(3)
             shot("01_grade_list.png")
-            if click_text("Оценка 5"):
+            if click_text("Grade 5"):
                 shot("02_grade_details.png")
-                click_text("Назад", timeout=8)
+                click_text("Back", timeout=8)
 
             # Remove confirmation / undo interaction, if visible in the current layout.
-            if click_text("Удалить", timeout=4):
+            if click_text("Delete", timeout=4):
                 shot("03_delete_confirmation.png")
-                click_text("Отмена", timeout=4)
+                click_text("Cancel", timeout=4)
 
             # Settings screen (persistent rounding, histogram and theme settings).
-            if click_text("Настройки", timeout=12):
+            if click_text("Settings", timeout=12):
                 shot("04_settings.png")
-                if click_text("Округление среднего", timeout=4):
+                if click_text("Average rounding", timeout=4):
                     shot("05_rounding_options.png")
-                    click_text("Закрыть", timeout=4)
+                    click_text("Close", timeout=4)
 
             # The catalog screen, including products returned by the real demo API.
-            if click_text("Каталог товаров", timeout=12) or click_text("Каталог", timeout=5):
+            if click_text("Product catalog", timeout=12) or click_text("Catalog", timeout=5):
                 time.sleep(10)
                 shot("06_product_catalog.png")
 
             # Media screen; the camera permission prompt is handled when it appears.
-            if click_text("Фотографии и камера", timeout=12) or click_text("Фото и камера", timeout=5):
+            if click_text("Photos and camera", timeout=12):
                 time.sleep(4)
                 root = hierarchy()
                 all_text = " ".join((n.attrib.get("text", "") + " " + n.attrib.get("content-desc", "")) for n in root.iter("node"))
                 if "Allow" in all_text or "Разрешить" in all_text:
-                    if not click_text("Allow", timeout=2):
-                        click_text("Разрешить", timeout=2)
+                    if not click_text("While using the app", timeout=2):
+                        click_text("While using the app", timeout=2)
                 time.sleep(5)
                 shot("07_media_camera.png")
 
@@ -151,7 +156,7 @@ jobs:
             run(["shell", "wm", "size", "1600x1000"], check=False)
             run(["shell", "wm", "density", "160"], check=False)
             time.sleep(5)
-            if click_text("Оценки", timeout=8):
+            if click_text("Grades", timeout=8):
                 shot("08_adaptive_wide.png")
             else:
                 shot("08_adaptive_wide.png")
@@ -168,6 +173,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lab7-variant9-report-screenshots
-          path: \${{ runner.temp }}/report-screens/
+          path: ${{ runner.temp }}/report-screens/
           if-no-files-found: warn
           retention-days: 7
