@@ -1,0 +1,173 @@
+name: Capture application screens for lab reports
+
+on:
+  push:
+    branches:
+      - lab7-report-captures
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="/usr/local/lib/android/sdk"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          export ANDROID_HOME="$SDK_ROOT"
+          export ANDROID_SDK_ROOT="$SDK_ROOT"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Build debug APK
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon :androidApp:assembleDebug
+
+      - name: Capture actual application UI on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          script: |
+            set -euo pipefail
+            OUT="$RUNNER_TEMP/report-screens"
+            mkdir -p "$OUT"
+            adb install -r androidApp/build/outputs/apk/debug/androidApp-debug.apk
+            adb shell am start -n org.example.project/.MainActivity
+            sleep 12
+
+            python - "$OUT" <<'PY'
+            import re
+            import subprocess
+            import sys
+            import time
+            import xml.etree.ElementTree as ET
+            from pathlib import Path
+
+            out = Path(sys.argv[1])
+            adb = ["adb"]
+
+            def run(args, check=True):
+                return subprocess.run(adb + args, check=check, text=True, capture_output=True)
+
+            def shot(name):
+                path = out / name
+                data = subprocess.check_output(adb + ["exec-out", "screencap", "-p"])
+                path.write_bytes(data)
+                print(f"Captured {path} ({len(data)} bytes)")
+
+            def hierarchy():
+                run(["shell", "uiautomator", "dump", "/sdcard/report-window.xml"])
+                return ET.fromstring(run(["shell", "cat", "/sdcard/report-window.xml"]).stdout)
+
+            def click_text(fragment, timeout=20):
+                deadline = time.time() + timeout
+                while time.time() < deadline:
+                    try:
+                        root = hierarchy()
+                        nodes = list(root.iter("node"))
+                        parent = {}
+                        for p in root.iter():
+                            for c in list(p):
+                                parent[c] = p
+                        found = None
+                        for node in nodes:
+                            text = node.attrib.get("text", "")
+                            desc = node.attrib.get("content-desc", "")
+                            if fragment.lower() in (text + " " + desc).lower():
+                                found = node
+                                break
+                        if found is not None:
+                            target = found
+                            while target is not None and target.attrib.get("clickable") != "true":
+                                target = parent.get(target)
+                            target = target or found
+                            bounds = target.attrib.get("bounds", "")
+                            m = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", bounds)
+                            if m:
+                                x1, y1, x2, y2 = map(int, m.groups())
+                                x, y = (x1 + x2) // 2, (y1 + y2) // 2
+                                run(["shell", "input", "tap", str(x), str(y)])
+                                time.sleep(2)
+                                print(f"Tapped {fragment!r} at {x},{y}")
+                                return True
+                    except Exception as exc:
+                        print(f"UI lookup retry for {fragment!r}: {exc}")
+                    time.sleep(1)
+                print(f"Could not find UI text: {fragment!r}")
+                return False
+
+            # Main grade list and a real item detail page.
+            time.sleep(3)
+            shot("01_grade_list.png")
+            if click_text("Оценка 5"):
+                shot("02_grade_details.png")
+                click_text("Назад", timeout=8)
+
+            # Remove confirmation / undo interaction, if visible in the current layout.
+            if click_text("Удалить", timeout=4):
+                shot("03_delete_confirmation.png")
+                click_text("Отмена", timeout=4)
+
+            # Settings screen (persistent rounding, histogram and theme settings).
+            if click_text("Настройки", timeout=12):
+                shot("04_settings.png")
+                if click_text("Округление среднего", timeout=4):
+                    shot("05_rounding_options.png")
+                    click_text("Закрыть", timeout=4)
+
+            # The catalog screen, including products returned by the real demo API.
+            if click_text("Каталог товаров", timeout=12) or click_text("Каталог", timeout=5):
+                time.sleep(10)
+                shot("06_product_catalog.png")
+
+            # Media screen; the camera permission prompt is handled when it appears.
+            if click_text("Фотографии и камера", timeout=12) or click_text("Фото и камера", timeout=5):
+                time.sleep(4)
+                root = hierarchy()
+                all_text = " ".join((n.attrib.get("text", "") + " " + n.attrib.get("content-desc", "")) for n in root.iter("node"))
+                if "Allow" in all_text or "Разрешить" in all_text:
+                    if not click_text("Allow", timeout=2):
+                        click_text("Разрешить", timeout=2)
+                time.sleep(5)
+                shot("07_media_camera.png")
+
+            # Switch to a wide viewport to record the expanded adaptive layout.
+            run(["shell", "wm", "size", "1600x1000"], check=False)
+            run(["shell", "wm", "density", "160"], check=False)
+            time.sleep(5)
+            if click_text("Оценки", timeout=8):
+                shot("08_adaptive_wide.png")
+            else:
+                shot("08_adaptive_wide.png")
+
+            (out / "README.txt").write_text(
+                "Actual Android emulator screenshots captured from the lab7-variant9 application.\n"
+                "API level 36, Pixel 2 profile. Files are unaltered emulator captures.\n",
+                encoding="utf-8"
+            )
+            PY
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab7-variant9-report-screenshots
+          path: \${{ runner.temp }}/report-screens/
+          if-no-files-found: warn
+          retention-days: 7
