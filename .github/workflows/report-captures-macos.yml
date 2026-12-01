@@ -1,0 +1,123 @@
+name: Capture application screens for lab reports (macOS)
+
+on:
+  push:
+    branches:
+      - lab7-report-captures-macos
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager --install "platform-tools" "platforms;android-36" "build-tools;36.0.0" "emulator"
+
+      - name: Build debug APK
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon :androidApp:assembleDebug
+
+      - name: Capture actual application screens
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: arm64-v8a
+          profile: pixel_2
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -no-snapshot -no-boot-anim -gpu host
+          disable-animations: true
+          force-avd-creation: true
+          cores: 4
+          script: |
+            set -euo pipefail
+            OUT="$RUNNER_TEMP/report-screens"
+            mkdir -p "$OUT"
+            adb wait-for-device
+            adb install -r androidApp/build/outputs/apk/debug/androidApp-debug.apk
+            adb shell pm grant org.example.project android.permission.CAMERA || true
+            adb shell am start -n org.example.project/.MainActivity
+            sleep 12
+
+            adb shell wm size
+            adb shell wm density
+            adb exec-out screencap -p > "$OUT/01_grade_list.png"
+            adb shell uiautomator dump /sdcard/window.xml >/dev/null 2>&1 || true
+            adb shell cat /sdcard/window.xml > "$OUT/window-hierarchy.xml" || true
+
+            # Details page: tap the first grade item using UI Automator bounds.
+            python3 - "$OUT" <<'PY'
+            import subprocess, sys, time, xml.etree.ElementTree as ET
+            from pathlib import Path
+            out = Path(sys.argv[1])
+            try:
+                root = ET.parse(out / "window-hierarchy.xml").getroot()
+                for node in root.iter("node"):
+                    label = (node.attrib.get("text", "") + " " + node.attrib.get("content-desc", "")).lower()
+                    if "оценка" in label or "grade" in label:
+                        bounds = node.attrib.get("bounds", "")
+                        try:
+                            x1, y1, x2, y2 = [int(value) for value in bounds.replace("][", ",").strip("[]").split(",")]
+                        except Exception:
+                            continue
+                        x, y = (x1 + x2) // 2, (y1 + y2) // 2
+                        subprocess.run(["adb", "shell", "input", "tap", str(x), str(y)], check=False)
+                        time.sleep(3)
+                        with (out / "02_grade_details.png").open("wb") as stream:
+                            subprocess.run(["adb", "exec-out", "screencap", "-p"], check=True, stdout=stream)
+                        break
+            except Exception as exc:
+                print(f"Details capture skipped: {exc}")
+            PY
+
+            # Navigation order: Grades, Catalog, Photos and Camera, Settings.
+            adb shell input tap 405 1770
+            sleep 12
+            adb exec-out screencap -p > "$OUT/06_product_catalog.png"
+
+            adb shell input tap 675 1770
+            sleep 7
+            adb exec-out screencap -p > "$OUT/07_media_camera.png"
+
+            adb shell input tap 945 1770
+            sleep 5
+            adb exec-out screencap -p > "$OUT/04_settings.png"
+
+            # A large dp viewport demonstrates adaptive navigation.
+            adb shell wm size 1600x1000
+            adb shell wm density 160
+            sleep 5
+            adb exec-out screencap -p > "$OUT/08_adaptive_wide.png"
+            adb shell wm size reset
+            adb shell wm density reset
+
+            echo "Direct PNG screenshots from the actual running lab7-variant9 Android app (API 36)." > "$OUT/README.txt"
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab7-variant9-report-screenshots-macos
+          path: /Users/runner/work/_temp/report-screens/
+          if-no-files-found: warn
+          retention-days: 7
