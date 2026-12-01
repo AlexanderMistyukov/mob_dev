@@ -1,0 +1,105 @@
+name: Capture fast screenshots for lab reports
+
+on:
+  push:
+    branches:
+      - lab7-report-captures-fast
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Set up Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_ROOT="/usr/local/lib/android/sdk"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          export ANDROID_HOME="$SDK_ROOT"
+          export ANDROID_SDK_ROOT="$SDK_ROOT"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+      - name: Build debug APK
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon :androidApp:assembleDebug
+      - name: Capture actual screens
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          script: |
+            set -euo pipefail
+            OUT="$RUNNER_TEMP/report-screens"
+            mkdir -p "$OUT"
+            adb shell settings put system system_locales en-US || true
+            adb install -r androidApp/build/outputs/apk/debug/androidApp-debug.apk
+            adb shell am start -n org.example.project/.MainActivity
+            sleep 12
+            adb shell wm size
+            adb shell wm density
+            adb exec-out screencap -p > "$OUT/01_grade_list.png"
+            adb shell uiautomator dump /sdcard/window.xml >/dev/null 2>&1 || true
+            adb shell cat /sdcard/window.xml > "$OUT/window-hierarchy.xml" || true
+
+            # Navigate by the adaptive navigation bar (Pixel 2 emulator, portrait).
+            # Order in RootDestinations: Grades, Catalog, Media, Settings.
+            adb shell input tap 405 1770
+            sleep 12
+            adb exec-out screencap -p > "$OUT/06_product_catalog.png"
+
+            adb shell input tap 675 1770
+            sleep 5
+            # Grant CAMERA through the Android permission service, then re-open the tab.
+            adb shell pm grant org.example.project android.permission.CAMERA || true
+            adb shell input tap 675 1770
+            sleep 7
+            adb exec-out screencap -p > "$OUT/07_media_camera.png"
+
+            adb shell input tap 945 1770
+            sleep 4
+            adb exec-out screencap -p > "$OUT/04_settings.png"
+
+            # A second details capture is generated only when UI Automator locates a grade row.
+            python - "$OUT" <<'PY'
+            import re, subprocess, sys, time
+            from pathlib import Path
+            out=Path(sys.argv[1])
+            xml=(out/"window-hierarchy.xml").read_text(encoding="utf-8",errors="ignore")
+            m=re.search(r'<node[^>]*(?:text|content-desc)="[^"]*(?:Grade|grade)[^"]*"[^>]*bounds="\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]"[^>]*/?>',xml)
+            if m:
+                x1,y1,x2,y2=map(int,m.groups())
+                x,y=(x1+x2)//2,(y1+y2)//2
+                subprocess.run(["adb","shell","input","tap",str(x),str(y)],check=False)
+                time.sleep(3)
+                subprocess.run(["adb","exec-out","screencap","-p"],check=True,stdout=(out/"02_grade_details.png").open("wb"))
+            PY
+
+            # Wide landscape viewport: force a low density so that the window is expanded in dp.
+            adb shell wm size 1600x1000
+            adb shell wm density 160
+            sleep 5
+            adb exec-out screencap -p > "$OUT/08_adaptive_wide.png"
+            adb shell wm size reset
+            adb shell wm density reset
+
+            echo "Screenshots are direct PNG captures from the running app on API 36 emulator." > "$OUT/README.txt"
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lab7-variant9-report-screenshots-fast
+          path: \${{ runner.temp }}/report-screens/
+          if-no-files-found: warn
+          retention-days: 7
