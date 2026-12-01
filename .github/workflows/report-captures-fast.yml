@@ -7,7 +7,7 @@ on:
 
 jobs:
   capture:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -28,6 +28,17 @@ jobs:
           SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" --install "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+          # Preinstall the emulator package here; the emulator-runner can then reuse it.
+          for attempt in 1 2 3; do
+            if "$SDKMANAGER" --install "emulator"; then
+              break
+            fi
+            echo "Emulator package installation attempt $attempt failed; retrying..."
+            rm -rf "$SDK_ROOT/.temp" "$HOME/.android/cache"
+            sleep 8
+          done
+          test -x "$SDK_ROOT/emulator/emulator"
+          "$SDK_ROOT/emulator/emulator" -version
       - name: Build debug APK
         run: |
           chmod +x ./gradlew
